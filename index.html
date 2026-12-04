@@ -83,10 +83,12 @@ section.meal{display:grid;gap:10px}
 .view{font:inherit;font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-size:18px;border:0;border-radius:10px;padding:8px;background:transparent;color:var(--muted);cursor:pointer}
 .view[aria-selected="true"]{background:var(--sea);color:var(--surface)}
 .view:focus-visible{outline:2px solid var(--tang);outline-offset:2px}
-.plancard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.plancard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;cursor:pointer}
 .plancard.picked{border-color:var(--chosen);background:var(--chosen-soft)}
+.plancard:focus-visible{outline:2px solid var(--tang);outline-offset:2px}
 .plancard h3{font-size:20px}
 .plancard .sub{font-size:12.5px;color:var(--muted);margin-top:-6px}
+.pickhint{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .tl{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .tl li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
 .tl li:first-child{border-top:0}
@@ -170,11 +172,10 @@ function renderPlans(d){
       const eat = /🍽/.test(x);
       return `<li class="${eat?"eat":""}"><span class="t">${esc(t)}</span><span class="x">${md(x)}</span></li>`;
     }).join("");
-    return `<article class="plancard ${picked?"picked":""}">
-      <div class="top"><h3>${esc(name)}</h3>${picked?'<span class="badge pk">이 안으로</span>':""}</div>
+    return `<article class="plancard ${picked?"picked":""}" role="button" tabindex="0" aria-pressed="${picked}" data-k="${esc(key)}" data-n="${esc(name)}">
+      <div class="top"><h3>${esc(name)}</h3>${picked?'<span class="badge pk">이 안으로 ✓</span>':'<span class="pickhint">눌러서 선택</span>'}</div>
       ${sub.length?`<div class="sub">${esc(sub.join(" · "))}</div>`:""}
       <ol class="tl">${rows}</ol>
-      <div class="acts"><button class="pick" aria-pressed="${picked}" data-k="${esc(key)}" data-n="${esc(name)}">${picked?"선택 취소":"이 안으로"}</button></div>
     </article>`;
   }).join("");
 }
@@ -247,14 +248,24 @@ document.getElementById("tabs").addEventListener("click", e=>{
   const b = e.target.closest(".tab"); if(!b) return;
   show(+b.dataset.i); window.scrollTo({top:0});
 });
-document.getElementById("day").addEventListener("click", e=>{
-  const v = e.target.closest(".view");
-  if(v){ view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
-  const b = e.target.closest(".pick"); if(!b) return;
-  const k = b.dataset.k, n = b.dataset.n;
+function togglePick(k,n){
   if(picks[k]===n) delete picks[k]; else picks[k]=n;
   store.set("jeju-picks", picks);
   const y = window.scrollY; renderDay(cur); window.scrollTo({top:y});
+}
+document.getElementById("day").addEventListener("click", e=>{
+  const v = e.target.closest(".view");
+  if(v){ view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
+  if(e.target.closest("a")) return; // 카드 안 링크(지도·후기)는 그대로
+  const pc = e.target.closest(".plancard");
+  if(pc){ togglePick(pc.dataset.k, pc.dataset.n); return; }
+  const b = e.target.closest(".pick"); if(!b) return;
+  togglePick(b.dataset.k, b.dataset.n);
+});
+document.getElementById("day").addEventListener("keydown", e=>{
+  if(e.key!=="Enter" && e.key!==" ") return;
+  const pc = e.target.closest(".plancard"); if(!pc) return;
+  e.preventDefault(); togglePick(pc.dataset.k, pc.dataset.n);
 });
 show(cur);
 </script>
