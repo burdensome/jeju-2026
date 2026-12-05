@@ -227,21 +227,20 @@ function renderPlans(d){
   }).join("");
 }
 
-const CHEAPCOFFEE = [
-  {n:"메가MGC커피", p:"아메리카노 1,500원대", m:"제주 전역 지점 많음 · 대용량 · 테이크아웃"},
-  {n:"컴포즈커피", p:"1,500원대", m:"지점 많음 · 가성비"},
-  {n:"빽다방", p:"1,500원대", m:"음료·디저트 · 아이 간식도"},
-  {n:"더벤티", p:"1,800원대", m:"대용량 · 과일음료"},
-  {n:"매머드커피", p:"1,500원대", m:"대용량 저가"}
+const CHEAPAREA = {"12/6":"성산","12/7":"성산","12/8":"제주신화월드","12/9":"제주신화월드","12/10":"중문","12/11":"제주공항"};
+const CHEAPCHAINS = [
+  {n:"메가MGC커피", m:"아메리카노 1,500원대 · 대용량"},
+  {n:"컴포즈커피", m:"2,000원대 · 저가커피 만족도 1위"},
+  {n:"빽다방", m:"음료·디저트 · 아이 간식도"}
 ];
-function cheapCoffee(){
-  return `<section class="meal"><div class="mealhead"><h3 class="mealtag cafe">☕ 저렴한 커피</h3><span class="area">어디서나 · 전 지점 공통</span></div>
-    <div class="list">${CHEAPCOFFEE.map(c=>`<article class="card">
-      <div class="top"><span class="name">${esc(c.n)}</span></div>
-      <div class="menu">${esc(c.p)}</div>
+function cheapCoffee(date){
+  const area = CHEAPAREA[date] || "제주";
+  return `<section class="meal"><div class="mealhead"><h3 class="mealtag cafe">☕ 저렴한 커피</h3><span class="area">${esc(area)} 근처 · 길에서 가볍게</span></div>
+    <div class="list">${CHEAPCHAINS.map(c=>{const q=c.n+" "+area; return `<article class="card">
+      <div class="top"><span class="name">${esc(c.n)}</span><span class="area">${esc(area)}</span></div>
       <div class="point">${esc(c.m)}</div>
-      <div class="acts"><a class="btn map" href="https://map.naver.com/p/search/${encodeURIComponent(c.n+" 제주")}" target="_blank" rel="noopener">네이버 지도</a></div>
-    </article>`).join("")}</div></section>`;
+      <div class="acts"><a class="btn map" href="https://map.naver.com/p/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(area)} 지점 지도</a></div>
+    </article>`;}).join("")}</div></section>`;
 }
 function renderDay(i){
   const d = DAYS[i];
@@ -291,7 +290,7 @@ function renderDay(i){
       <button class="view" role="tab" data-v="todo" aria-selected="${view==="todo"}">할 일</button>
       <button class="view" role="tab" data-v="food" aria-selected="${view==="food"}">먹을 곳</button>
     </div>
-    ${view==="prep" ? prepBody() : view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}${cheapCoffee()}`}`;
+    ${view==="prep" ? prepBody() : view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}${cheapCoffee(d.date)}`}`;
 }
 
 const CHECKLIST = [{"title": "아이 옷 (유담·수호)", "items": [{"name": "내복", "memo": ""}, {"name": "옷", "memo": ""}, {"name": "조끼", "memo": ""}, {"name": "패딩", "memo": ""}, {"name": "팬티", "memo": ""}, {"name": "양말", "memo": ""}, {"name": "크록스", "memo": ""}]}, {"title": "어른 옷 (형덕·아름)", "items": [{"name": "팬티", "memo": ""}, {"name": "양말", "memo": ""}, {"name": "브라", "memo": ""}, {"name": "옷", "memo": ""}, {"name": "잠옷", "memo": ""}, {"name": "형덕 조끼", "memo": ""}, {"name": "패딩", "memo": ""}]}, {"title": "샤워용품", "items": [{"name": "샴푸", "memo": ""}, {"name": "린스", "memo": ""}, {"name": "바디워시(아름·유담)", "memo": ""}, {"name": "칫솔", "memo": ""}, {"name": "치약", "memo": ""}, {"name": "목욕타월", "memo": ""}]}, {"title": "세면·전자", "items": [{"name": "다이슨", "memo": ""}, {"name": "머리끈", "memo": ""}, {"name": "렌즈세정액", "memo": ""}, {"name": "렌즈집게통", "memo": ""}, {"name": "일회용렌즈(형덕·아름)", "memo": ""}, {"name": "안경", "memo": ""}, {"name": "충전기", "memo": ""}, {"name": "큰비닐", "memo": ""}]}, {"title": "화장품", "items": [{"name": "선크림", "memo": ""}, {"name": "파운데이션", "memo": ""}, {"name": "립밤", "memo": ""}, {"name": "마스크팩", "memo": ""}, {"name": "핸드크림", "memo": ""}, {"name": "바디로션", "memo": ""}, {"name": "애들로션", "memo": ""}]}, {"title": "비상약", "items": [{"name": "애들 감기약", "memo": ""}, {"name": "형덕·아름 감기약", "memo": ""}, {"name": "해열제", "memo": ""}, {"name": "소화제", "memo": ""}, {"name": "반창고", "memo": ""}, {"name": "후시딘", "memo": ""}, {"name": "듀오덤", "memo": ""}]}, {"title": "간식·기타", "items": [{"name": "수영용품", "memo": ""}, {"name": "젤리", "memo": ""}, {"name": "초콜릿", "memo": ""}, {"name": "사탕", "memo": ""}, {"name": "햇반", "memo": ""}, {"name": "컵밥", "memo": ""}, {"name": "컵라면", "memo": ""}, {"name": "과자", "memo": ""}, {"name": "작은 생수 몇 개", "memo": ""}, {"name": "명함", "memo": ""}]}, {"title": "추가 — 서류·예약", "items": [{"name": "형덕 신분증 + 운전면허증", "memo": "렌터카 받을 때 필요"}, {"name": "아이 신분 확인 서류", "memo": "주민등록등본이나 가족관계증명서 (모바일 가능한지 항공사 확인)"}, {"name": "교외체험학습 신청서 제출", "memo": "체험 1일 전까지 학교에"}, {"name": "항공권·렌터카·숙소 예약 캡처", "memo": ""}, {"name": "렌터카 카시트 옵션 확인", "memo": "수호 카시트 · 유담 부스터"}, {"name": "테이블링 앱 설치", "memo": "우동카덴 원격 줄서기"}, {"name": "네이버 지도 앱 설치", "memo": "경로 버튼용"}]}, {"title": "추가 — 오름·바람 대비 (12월 5~12℃)", "items": [{"name": "귀 덮는 모자 (유담·수호)", "memo": ""}, {"name": "장갑 (4명)", "memo": ""}, {"name": "넥워머·목도리", "memo": ""}, {"name": "운동화", "memo": "오름·숲길은 크록스 말고"}, {"name": "우산 또는 우비", "memo": ""}]}, {"title": "추가 — 물놀이 (신화월드 수영장)", "items": [{"name": "수영복", "memo": ""}, {"name": "수영모", "memo": "실내 수영장은 필수일 수 있음"}, {"name": "물안경", "memo": ""}, {"name": "젖은 수영복 담을 방수팩", "memo": ""}]}, {"title": "추가 — 차·이동·체험", "items": [{"name": "멀미약 (아이용)", "memo": ""}, {"name": "차량용 충전기 (USB-C)", "memo": ""}, {"name": "보조배터리", "memo": ""}, {"name": "아이 태블릿·헤드폰", "memo": ""}, {"name": "체온계", "memo": ""}, {"name": "물티슈·휴지·손소독제", "memo": ""}, {"name": "지퍼백 여러 장", "memo": "감귤 담기"}, {"name": "카메라", "memo": "체험학습 보고서 사진"}]}];
