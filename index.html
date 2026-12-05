@@ -93,6 +93,7 @@ section.meal{display:grid;gap:10px}
 .prepcat h3{font-size:21px}
 .preplist{display:flex;flex-wrap:wrap;gap:8px}
 .chk{font:inherit;font-size:17px;line-height:1.3;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 13px;cursor:pointer}
+.chk .memo{display:block;font-size:13px;color:var(--muted);margin-top:2px;text-decoration:none}
 .chk.on{background:var(--chosen-soft);border-color:var(--chosen);color:var(--chosen);text-decoration:line-through}
 .chk:focus-visible{outline:2px solid var(--tang);outline-offset:2px}
 .prepbar{font-size:14px;color:var(--muted)}
@@ -266,41 +267,27 @@ function renderDay(i){
       <ul class="plan">${d.plan.map(p=>`<li>${md(p)}</li>`).join("")}</ul>
     </div>
     <div class="views views3" role="tablist" aria-label="보기">
-      <button class="view" role="tab" data-v="prep">🧳 준비물</button>
+      <button class="view" role="tab" data-v="prep" aria-selected="${view==="prep"}">🧳 준비물</button>
       <button class="view" role="tab" data-v="todo" aria-selected="${view==="todo"}">할 일</button>
       <button class="view" role="tab" data-v="food" aria-selected="${view==="food"}">먹을 곳</button>
     </div>
-    ${view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}`}`;
+    ${view==="prep" ? prepBody() : view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}`}`;
 }
 
-const CHECKLIST = [
-  {cat:"아이 옷 (유담·수호)", items:["내복","옷","조끼","패딩","팬티","양말","크록스"]},
-  {cat:"어른 옷 (형덕·아름)", items:["팬티","양말","브라","옷","잠옷","형덕 조끼","패딩"]},
-  {cat:"샤워용품", items:["샴푸","린스","바디워시(아름·유담)","칫솔","치약","목욕타월"]},
-  {cat:"세면·전자", items:["다이슨","머리끈","렌즈세정액","렌즈집게통","일회용렌즈(형덕·아름)","안경","충전기","큰비닐"]},
-  {cat:"화장품", items:["선크림","파운데이션","립밤","마스크팩","핸드크림","바디로션","애들로션"]},
-  {cat:"비상약", items:["애들 감기약","형덕·아름 감기약","해열제","소화제","반창고","후시딘","듀오덤"]},
-  {cat:"간식·기타", items:["수영용품","젤리","초콜릿","사탕","햇반","컵밥","컵라면","과자","작은 생수 몇 개","명함"]}
-];
-function renderPrep(){
+const CHECKLIST = [{"title": "아이 옷 (유담·수호)", "items": [{"name": "내복", "memo": ""}, {"name": "옷", "memo": ""}, {"name": "조끼", "memo": ""}, {"name": "패딩", "memo": ""}, {"name": "팬티", "memo": ""}, {"name": "양말", "memo": ""}, {"name": "크록스", "memo": ""}]}, {"title": "어른 옷 (형덕·아름)", "items": [{"name": "팬티", "memo": ""}, {"name": "양말", "memo": ""}, {"name": "브라", "memo": ""}, {"name": "옷", "memo": ""}, {"name": "잠옷", "memo": ""}, {"name": "형덕 조끼", "memo": ""}, {"name": "패딩", "memo": ""}]}, {"title": "샤워용품", "items": [{"name": "샴푸", "memo": ""}, {"name": "린스", "memo": ""}, {"name": "바디워시(아름·유담)", "memo": ""}, {"name": "칫솔", "memo": ""}, {"name": "치약", "memo": ""}, {"name": "목욕타월", "memo": ""}]}, {"title": "세면·전자", "items": [{"name": "다이슨", "memo": ""}, {"name": "머리끈", "memo": ""}, {"name": "렌즈세정액", "memo": ""}, {"name": "렌즈집게통", "memo": ""}, {"name": "일회용렌즈(형덕·아름)", "memo": ""}, {"name": "안경", "memo": ""}, {"name": "충전기", "memo": ""}, {"name": "큰비닐", "memo": ""}]}, {"title": "화장품", "items": [{"name": "선크림", "memo": ""}, {"name": "파운데이션", "memo": ""}, {"name": "립밤", "memo": ""}, {"name": "마스크팩", "memo": ""}, {"name": "핸드크림", "memo": ""}, {"name": "바디로션", "memo": ""}, {"name": "애들로션", "memo": ""}]}, {"title": "비상약", "items": [{"name": "애들 감기약", "memo": ""}, {"name": "형덕·아름 감기약", "memo": ""}, {"name": "해열제", "memo": ""}, {"name": "소화제", "memo": ""}, {"name": "반창고", "memo": ""}, {"name": "후시딘", "memo": ""}, {"name": "듀오덤", "memo": ""}]}, {"title": "간식·기타", "items": [{"name": "수영용품", "memo": ""}, {"name": "젤리", "memo": ""}, {"name": "초콜릿", "memo": ""}, {"name": "사탕", "memo": ""}, {"name": "햇반", "memo": ""}, {"name": "컵밥", "memo": ""}, {"name": "컵라면", "memo": ""}, {"name": "과자", "memo": ""}, {"name": "작은 생수 몇 개", "memo": ""}, {"name": "명함", "memo": ""}]}, {"title": "추가 — 서류·예약", "items": [{"name": "형덕 신분증 + 운전면허증", "memo": "렌터카 받을 때 필요"}, {"name": "아이 신분 확인 서류", "memo": "주민등록등본이나 가족관계증명서 (모바일 가능한지 항공사 확인)"}, {"name": "교외체험학습 신청서 제출", "memo": "체험 1일 전까지 학교에"}, {"name": "항공권·렌터카·숙소 예약 캡처", "memo": ""}, {"name": "렌터카 카시트 옵션 확인", "memo": "수호 카시트 · 유담 부스터"}, {"name": "테이블링 앱 설치", "memo": "우동카덴 원격 줄서기"}, {"name": "네이버 지도 앱 설치", "memo": "경로 버튼용"}]}, {"title": "추가 — 오름·바람 대비 (12월 5~12℃)", "items": [{"name": "귀 덮는 모자 (유담·수호)", "memo": ""}, {"name": "장갑 (4명)", "memo": ""}, {"name": "넥워머·목도리", "memo": ""}, {"name": "운동화", "memo": "오름·숲길은 크록스 말고"}, {"name": "우산 또는 우비", "memo": ""}]}, {"title": "추가 — 물놀이 (신화월드 수영장)", "items": [{"name": "수영복", "memo": ""}, {"name": "수영모", "memo": "실내 수영장은 필수일 수 있음"}, {"name": "물안경", "memo": ""}, {"name": "젖은 수영복 담을 방수팩", "memo": ""}]}, {"title": "추가 — 차·이동·체험", "items": [{"name": "멀미약 (아이용)", "memo": ""}, {"name": "차량용 충전기 (USB-C)", "memo": ""}, {"name": "보조배터리", "memo": ""}, {"name": "아이 태블릿·헤드폰", "memo": ""}, {"name": "체온계", "memo": ""}, {"name": "물티슈·휴지·손소독제", "memo": ""}, {"name": "지퍼백 여러 장", "memo": "감귤 담기"}, {"name": "카메라", "memo": "체험학습 보고서 사진"}]}];
+function prepBody(){
   const done = store.get("jeju-prep") || {};
-  const total = CHECKLIST.reduce((a,c)=>a+c.items.length,0);
-  const dn = CHECKLIST.reduce((a,c)=>a+c.items.filter(it=>done[c.cat+"::"+it]).length,0);
-  const body = CHECKLIST.map(c=>`
-    <section class="prepcat">
-      <h3>${esc(c.cat)}</h3>
+  const total = CHECKLIST.reduce((n,c)=>n+c.items.length,0);
+  const dn = CHECKLIST.reduce((n,c)=>n+c.items.filter(it=>done[c.title+"::"+it.name]).length,0);
+  return `<div class="prepbar">🧳 챙긴 건 눌러서 체크 — 이 폰에 저장돼요 · <b>${dn}</b> / ${total}</div>` + CHECKLIST.map(c=>{
+    const cd = c.items.filter(it=>done[c.title+"::"+it.name]).length;
+    return `<section class="prepcat">
+      <h3>${esc(c.title)} <span class="area">${cd}/${c.items.length}</span></h3>
       <div class="preplist">${c.items.map(it=>{
-        const k=c.cat+"::"+it, on=!!done[k];
-        return `<button class="chk ${on?"on":""}" data-k="${esc(k)}" aria-pressed="${on}">${on?"✅":"⬜"} ${esc(it)}</button>`;
+        const k=c.title+"::"+it.name, on=!!done[k];
+        return `<button class="chk ${on?"on":""}" data-k="${esc(k)}" aria-pressed="${on}">${on?"✅":"⬜"} ${esc(it.name)}${it.memo?`<small class="memo">${esc(it.memo)}</small>`:""}</button>`;
       }).join("")}</div>
-    </section>`).join("");
-  const day = document.getElementById("day");
-  day.setAttribute("aria-labelledby","tprep");
-  day.innerHTML = `
-    <div class="dayhead">
-      <h2>🧳 준비물 체크리스트</h2>
-      <div class="prepbar">챙긴 건 눌러서 체크 — 이 폰에 저장돼요 · <b>${dn}</b> / ${total}</div>
-    </div>${body}`;
+    </section>`;}).join("");
 }
 function startIndex(){
   const h = (location.hash||"").replace("#d","");
@@ -311,14 +298,16 @@ function startIndex(){
     const t = DAYS.findIndex(d=>+d.date.split("/")[1]===now.getDate());
     if(t>=0) return t;
   }
-  return store.get("jeju-tab") ?? 0;
+  const saved = store.get("jeju-tab");
+  if(saved==="prep"){ view="prep"; return 0; }
+  return typeof saved==="number" && DAYS[saved] ? saved : 0;
 }
 
 let cur = startIndex();
-function show(i){ cur=i; renderTabs(i); if(i==="prep") renderPrep(); else renderDay(i); store.set("jeju-tab", i); }
+function show(i){ cur=i; renderTabs(i); renderDay(i); store.set("jeju-tab", i); }
 document.getElementById("tabs").addEventListener("click", e=>{
   const b = e.target.closest(".tab"); if(!b) return;
-  const raw = b.dataset.i; show(raw==="prep" ? "prep" : +raw); window.scrollTo({top:0});
+  show(+b.dataset.i); window.scrollTo({top:0});
 });
 function togglePick(k,n){
   if(picks[k]===n) delete picks[k]; else picks[k]=n;
@@ -327,9 +316,9 @@ function togglePick(k,n){
 }
 document.getElementById("day").addEventListener("click", e=>{
   const ch = e.target.closest(".chk");
-  if(ch){ const done=store.get("jeju-prep")||{}, k=ch.dataset.k; if(done[k]) delete done[k]; else done[k]=true; store.set("jeju-prep",done); const y=window.scrollY; renderPrep(); window.scrollTo({top:y}); return; }
+  if(ch){ const done=store.get("jeju-prep")||{}, k=ch.dataset.k; if(done[k]) delete done[k]; else done[k]=true; store.set("jeju-prep",done); const y=window.scrollY; renderDay(cur); window.scrollTo({top:y}); return; }
   const v = e.target.closest(".view");
-  if(v){ if(v.dataset.v==="prep"){ show("prep"); window.scrollTo({top:0}); return; } view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
+  if(v){ view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
   if(e.target.closest("a")) return; // 카드 안 링크(지도·후기)는 그대로
   const pc = e.target.closest(".plancard");
   if(pc){ togglePick(pc.dataset.k, pc.dataset.n); return; }
