@@ -89,6 +89,13 @@ section.meal{display:grid;gap:10px}
 .plancard h3{font-size:20px}
 .plancard .sub{font-size:12.5px;color:var(--muted);margin-top:-6px}
 .pickhint{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.prepcat{display:grid;gap:8px;margin-top:6px}
+.prepcat h3{font-size:21px}
+.preplist{display:flex;flex-wrap:wrap;gap:8px}
+.chk{font:inherit;font-size:17px;line-height:1.3;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 13px;cursor:pointer}
+.chk.on{background:var(--chosen-soft);border-color:var(--chosen);color:var(--chosen);text-decoration:line-through}
+.chk:focus-visible{outline:2px solid var(--tang);outline-offset:2px}
+.prepbar{font-size:14px;color:var(--muted)}
 .tl{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .tl li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
 .tl li:first-child{border-top:0}
@@ -146,8 +153,10 @@ function closedToday(hours, dow){
 }
 
 function renderTabs(cur){
-  document.getElementById("tabs").innerHTML = DAYS.map((d,i)=>
+  const days = DAYS.map((d,i)=>
     `<button class="tab" role="tab" id="t${i}" aria-selected="${i===cur}" data-i="${i}"><span class="d">${d.date}</span><span class="w">${d.dow} · ${esc(d.title)}</span></button>`).join("");
+  const prep = `<button class="tab" role="tab" id="tprep" aria-selected="${cur==="prep"}" data-i="prep"><span class="d">🧳 준비물</span><span class="w">챙길 것 체크</span></button>`;
+  document.getElementById("tabs").innerHTML = days + prep;
 }
 
 const isPlan = s => s.title.startsWith("할 일");
@@ -264,6 +273,35 @@ function renderDay(i){
     ${view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}`}`;
 }
 
+const CHECKLIST = [
+  {cat:"아이 옷 (유담·수호)", items:["내복","옷","조끼","패딩","팬티","양말","크록스"]},
+  {cat:"어른 옷 (형덕·아름)", items:["팬티","양말","브라","옷","잠옷","형덕 조끼","패딩"]},
+  {cat:"샤워용품", items:["샴푸","린스","바디워시(아름·유담)","칫솔","치약","목욕타월"]},
+  {cat:"세면·전자", items:["다이슨","머리끈","렌즈세정액","렌즈집게통","일회용렌즈(형덕·아름)","안경","충전기","큰비닐"]},
+  {cat:"화장품", items:["선크림","파운데이션","립밤","마스크팩","핸드크림","바디로션","애들로션"]},
+  {cat:"비상약", items:["애들 감기약","형덕·아름 감기약","해열제","소화제","반창고","후시딘","듀오덤"]},
+  {cat:"간식·기타", items:["수영용품","젤리","초콜릿","사탕","햇반","컵밥","컵라면","과자","작은 생수 몇 개","명함"]}
+];
+function renderPrep(){
+  const done = store.get("jeju-prep") || {};
+  const total = CHECKLIST.reduce((a,c)=>a+c.items.length,0);
+  const dn = CHECKLIST.reduce((a,c)=>a+c.items.filter(it=>done[c.cat+"::"+it]).length,0);
+  const body = CHECKLIST.map(c=>`
+    <section class="prepcat">
+      <h3>${esc(c.cat)}</h3>
+      <div class="preplist">${c.items.map(it=>{
+        const k=c.cat+"::"+it, on=!!done[k];
+        return `<button class="chk ${on?"on":""}" data-k="${esc(k)}" aria-pressed="${on}">${on?"✅":"⬜"} ${esc(it)}</button>`;
+      }).join("")}</div>
+    </section>`).join("");
+  const day = document.getElementById("day");
+  day.setAttribute("aria-labelledby","tprep");
+  day.innerHTML = `
+    <div class="dayhead">
+      <h2>🧳 준비물 체크리스트</h2>
+      <div class="prepbar">챙긴 건 눌러서 체크 — 이 폰에 저장돼요 · <b>${dn}</b> / ${total}</div>
+    </div>${body}`;
+}
 function startIndex(){
   const h = (location.hash||"").replace("#d","");
   const byHash = DAYS.findIndex(d=>d.date.split("/")[1]===h);
@@ -277,10 +315,10 @@ function startIndex(){
 }
 
 let cur = startIndex();
-function show(i){ cur=i; renderTabs(i); renderDay(i); store.set("jeju-tab", i); }
+function show(i){ cur=i; renderTabs(i); if(i==="prep") renderPrep(); else renderDay(i); store.set("jeju-tab", i); }
 document.getElementById("tabs").addEventListener("click", e=>{
   const b = e.target.closest(".tab"); if(!b) return;
-  show(+b.dataset.i); window.scrollTo({top:0});
+  const raw = b.dataset.i; show(raw==="prep" ? "prep" : +raw); window.scrollTo({top:0});
 });
 function togglePick(k,n){
   if(picks[k]===n) delete picks[k]; else picks[k]=n;
@@ -288,6 +326,8 @@ function togglePick(k,n){
   const y = window.scrollY; renderDay(cur); window.scrollTo({top:y});
 }
 document.getElementById("day").addEventListener("click", e=>{
+  const ch = e.target.closest(".chk");
+  if(ch){ const done=store.get("jeju-prep")||{}, k=ch.dataset.k; if(done[k]) delete done[k]; else done[k]=true; store.set("jeju-prep",done); const y=window.scrollY; renderPrep(); window.scrollTo({top:y}); return; }
   const v = e.target.closest(".view");
   if(v){ view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
   if(e.target.closest("a")) return; // 카드 안 링크(지도·후기)는 그대로
